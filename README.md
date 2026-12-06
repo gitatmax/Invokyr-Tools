@@ -63,7 +63,7 @@ In `BepInEx\config\max.invokyr.itemspawner.cfg`, created on first launch:
 ## Install
 
 1. Install BepInEx 6 for Unity IL2CPP (x64) in your Invokyr folder, launch the game once, and wait for the main menu.
-2. Unzip into `Invokyr\BepInEx\plugins\InvokyrTools`. The Pacmax app does this for you.
+2. Unzip into `Invokyr\BepInEx\plugins\invokyr-tools`. The Pacmax app does this for you.
 3. Host a game, load in, and press F6.
 
 ## Good to know

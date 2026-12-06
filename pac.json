@@ -4,5 +4,5 @@
   "slug": "invokyr-tools",
   "version": "1.8.0",
   "changelog": "New commands: remove, kill, freeze and unfreeze monsters; clear hazards; clear curses; 60 seconds of invincibility.",
-  "dll": "BepInEx\\plugins\\ItemSpawner\\InvokyrItemSpawner.dll"
+  "dll": "BepInEx\\plugins\\invokyr-tools\\InvokyrItemSpawner.dll"
 }
