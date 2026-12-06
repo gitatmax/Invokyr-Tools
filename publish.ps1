@@ -1,46 +1,39 @@
-# Publishes this mod to Pacmax through the API: makes the listing, then uploads the release zip.
-# Needs an access token from your Pacmax dashboard:  $env:PACMAX_TOKEN = '...'
-# Usage:  .\publish.ps1            listing + release
-#         .\publish.ps1 -ReleaseOnly  new version of a listing that exists
-#         .\publish.ps1 -Private          listing only you can see, to check it first
+# Publishes a release on GitHub: tags v<version> and attaches the zip made by pack.ps1.
+# Pacmax lists this mod from the GitHub repository, so a release here is what its page offers and what the Pacmax app installs.
+# Needs the GitHub CLI, signed in:  winget install GitHub.cli   then   gh auth login
+# Usage:  .\publish.ps1
 param(
-  [string]$Site = 'https://pacmax.org',
-  [switch]$ReleaseOnly,
-  [switch]$Private
+  [string]$Site = 'https://pacmax.org'
 )
 $ErrorActionPreference = 'Stop'
-if (-not $env:PACMAX_TOKEN) { throw 'Set $env:PACMAX_TOKEN to an access token from your Pacmax dashboard.' }
 $dir = $PSScriptRoot
 $pac = Get-Content (Join-Path $dir 'pac.json') -Raw | ConvertFrom-Json
 $zip = Join-Path $dir "dist\$($pac.slug)-$($pac.version).zip"
 if (-not (Test-Path $zip)) { throw "Missing $zip. Run .\pack.ps1 first." }
-$auth = "Authorization: Bearer $env:PACMAX_TOKEN"
+$tag = "v$($pac.version)"
 
-function Say($code, $body) {
-  if ($code -notmatch '^2') { throw "Pacmax answered $code`n$body" }
+$repo = (git -C $dir remote get-url origin) -replace '^git@github\.com:', 'https://github.com/' -replace '\.git$', ''
+if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
+  throw "The GitHub CLI is not installed. Install it with 'winget install GitHub.cli' and sign in with 'gh auth login', or make the release by hand: open $repo/releases/new?tag=$tag and attach $zip."
 }
 
-if (-not $ReleaseOnly) {
-  $listing = [ordered]@{
-    tool       = $pac.tool
-    name       = $pac.name
-    slug       = $pac.slug
-    category   = $pac.category
-    tags       = @($pac.tags)
-    license    = $pac.license
-    visibility = $(if ($Private) { 'private' } else { $pac.visibility })
-    readme     = Get-Content (Join-Path $dir 'README.md') -Raw
-  }
-  $tmp = New-TemporaryFile
-  [IO.File]::WriteAllText($tmp, ($listing | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding $false))
-  $out = & curl.exe -sS -w "`n%{http_code}" -X POST "$Site/api/v1/pacs" -H $auth -H 'Content-Type: application/json' --data-binary "@$tmp"
-  Remove-Item $tmp
-  Say $out[-1] ($out[0..($out.Count - 2)] -join "`n")
-  "Listing made: $Site/t/$($pac.tool)/$($pac.slug)"
-}
+# The tag is made on GitHub, so it can only point at a commit that is there, and the README people read should be the one in the zip.
+if (git -C $dir status --porcelain) { throw 'Commit your changes first, so the release matches the repository.' }
+git -C $dir fetch --quiet origin
+$head = git -C $dir rev-parse HEAD
+if (-not (git -C $dir branch -r --contains $head)) { throw 'Push your commits first. The release is tagged on GitHub.' }
 
-$out = & curl.exe -sS -w "`n%{http_code}" -X POST "$Site/api/v1/pacs/$($pac.tool)/$($pac.slug)/versions" -H $auth `
-  --form-string "version=$($pac.version)" --form-string "platforms=$(@($pac.platforms) -join ',')" `
-  --form-string "changelog=$($pac.changelog)" -F "file=@$zip;type=application/zip"
-Say $out[-1] ($out[0..($out.Count - 2)] -join "`n")
-"Release $($pac.version) uploaded."
+$notes = New-TemporaryFile
+[IO.File]::WriteAllText($notes.FullName, [string]$pac.changelog, (New-Object Text.UTF8Encoding $false))
+Push-Location $dir
+try {
+  gh release create $tag $zip --title "$($pac.name) $($pac.version)" --notes-file $notes.FullName --target $head
+  $code = $LASTEXITCODE
+} finally {
+  Pop-Location
+  Remove-Item $notes.FullName
+}
+if ($code) { throw "GitHub did not make release $tag. If it already exists, bump the version in pac.json: a release is not replaced." }
+
+"Release $tag is on GitHub."
+"Pacmax reads it within a few hours. To show it now, open $Site/t/$($pac.tool)/$($pac.slug)/manage and press Refresh from GitHub now."
