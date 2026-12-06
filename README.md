@@ -3,7 +3,7 @@ A host menu for Invokyr. Spawn any item, run party commands, and keep automatic 
 ## What it does
 
 - **Spawn items.** Search the item list, pick an amount, and the item appears in front of you for everyone in the lobby.
-- **Run host commands.** Heal, revive, teleport, add coins, change the score multiplier, hand out upgrades and inventory slots.
+- **Run host commands.** Heal, revive, teleport, deal with monsters and hazards, add coins, change the score multiplier, hand out upgrades and inventory slots.
 - **Back up saves.** Every time the game writes a save that still contains a run, a copy goes to `Documents\InvokyrBackups`. A command in the menu restores one.
 
 ## Controls
@@ -27,6 +27,10 @@ Favorites and recent picks show at the top of each list.
 
 - **Coins:** add 100, 1,000 or 10,000.
 - **Heal and revive:** yourself, one player, or everyone.
+- **Invincibility:** 60 seconds for yourself, one player, or everyone.
+- **Curses:** clear curses and status effects for yourself, one player, or everyone.
+- **Monsters:** remove, kill, freeze or unfreeze every monster.
+- **Hazards:** clear poison fog, blizzard, thunderstorm and lava.
 - **Teleport:** bring everyone to you, bring one player, send everyone to a player, or send yourself or everyone to spawn or the end room.
 - **Score multiplier:** x1, x2, x3 or x5.
 - **Upgrades:** raise one upgrade a level for everyone, or max all upgrades for yourself, one player, or everyone.
