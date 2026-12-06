@@ -1,0 +1,13 @@
+{
+  "tool": "invokyr",
+  "name": "Invokyr Tools",
+  "slug": "invokyr-tools",
+  "category": "mods",
+  "tags": ["host-only", "spawner", "cheats", "save-backup", "bepinex"],
+  "license": "MIT",
+  "visibility": "public",
+  "version": "1.7.0",
+  "platforms": ["windows"],
+  "changelog": "First public release.",
+  "dll": "BepInEx\\plugins\\ItemSpawner\\InvokyrItemSpawner.dll"
+}
